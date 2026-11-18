@@ -11,7 +11,7 @@
  * Idiomes: i18n.js + traduccions.js (la clau és el text català). Text nou -> fila nova a traduccions.js.
  */
 'use strict';
-const VERSIO = '1.4.1';
+const VERSIO = '1.4.2';
 
 // ---------- idioma ----------
 const T_ = (s, v) => (typeof I18N !== 'undefined' ? I18N.t(s, v)
@@ -1309,6 +1309,18 @@ function preparaControls() {
   if (AppCap) {
     AppCap.addListener('appUrlOpen', (d) => obreUrl(d.url));
     AppCap.getLaunchUrl().then((r) => { if (r && r.url && /sos/i.test(r.url.split('://').pop())) compteDemanat = true; }).catch(() => {});
+    // Fletxa d'enrere del sistema: tanca el que hi hagi obert, torna al Mapa i, des del Mapa, surt.
+    // Surt MINIMITZANT (com la tecla d'inici): si es tanqués l'activitat, el JS que envia la ubicació s'aturaria.
+    AppCap.addListener('backButton', () => {
+      if (!$('compte-sos').hidden) { $('compte-cancela').click(); return; }
+      if ($('dialeg-fitxa').open) { $('dialeg-fitxa').close(); return; }
+      for (const id of ['acomp-nou', 'enllac-nou']) if (!$(id).hidden) { $(id).hidden = true; return; }
+      if (!$('recorregut').hidden) { tancaRecorregut(); return; }
+      if (mapa && mapa.closePopup && document.querySelector('#mapa .leaflet-popup')) { mapa.closePopup(); return; }
+      const vista = document.querySelector('.vista.activa');
+      if (vista && !['v-mapa', 'v-benvinguda'].includes(vista.id)) { mostraVista('v-mapa'); return; }
+      if (AppCap.minimizeApp) AppCap.minimizeApp().catch(() => AppCap.exitApp()); else AppCap.exitApp();
+    });
   }
   if (new URLSearchParams(location.search).get('sos')) { compteDemanat = true; history.replaceState(null, '', location.pathname); }
 }
