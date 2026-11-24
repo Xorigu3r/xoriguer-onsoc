@@ -11,7 +11,7 @@
  * Idiomes: i18n.js + traduccions.js (la clau és el text català). Text nou -> fila nova a traduccions.js.
  */
 'use strict';
-const VERSIO = '1.4.2';
+const VERSIO = '1.4.3';
 
 // ---------- idioma ----------
 const T_ = (s, v) => (typeof I18N !== 'undefined' ? I18N.t(s, v)
